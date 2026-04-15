@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>P4 Tense Master - Page 2 (34-77)</title>
+    <style>
+        :root {
+            --primary-color: #4834d4;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --bg-color: #f0f3f7;
+            --font-main: 'Segoe UI', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+        }
+
+        body { font-family: var(--font-main); background-color: var(--bg-color); margin: 0; padding: 15px; display: flex; justify-content: center; }
+        #game-container { width: 100%; max-width: 550px; }
+        
+        .stats-bar { display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px 20px; border-radius: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 15px; font-weight: bold; color: var(--primary-color); }
+        .progress-container { width: 100%; height: 8px; background: #dfe6e9; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+        #progress-bar { width: 0%; height: 100%; background: var(--primary-color); transition: width 0.3s ease; }
+        
+        .quiz-card { background: white; padding: 30px; border-radius: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+        .sentence-area { font-size: 22px; line-height: 1.6; margin-bottom: 30px; color: #2d3436; text-align: left; min-height: 80px; }
+        .blank { color: var(--primary-color); font-weight: 800; border-bottom: 2px solid var(--primary-color); padding: 0 5px; }
+        
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 20px; }
+        .opt-btn { padding: 15px; border-radius: 12px; border: 2px solid #edeff2; background: white; cursor: pointer; font-size: 17px; font-weight: 600; transition: 0.2s; }
+        .correct { background: var(--success-color) !important; color: white; border-color: var(--success-color); }
+        .wrong { background: var(--error-color) !important; color: white; border-color: var(--error-color); }
+
+        .nav-controls { display: flex; gap: 10px; }
+        .nav-btn { flex: 1; padding: 12px; border-radius: 10px; border: none; background: #dcdde1; color: #2d3436; font-weight: bold; cursor: pointer; }
+        .nav-btn.primary { background: var(--primary-color); color: white; }
+
+        #result-screen { display: none; text-align: center; }
+        .score-circle { width: 100px; height: 100px; line-height: 100px; border-radius: 50%; background: var(--primary-color); color: white; font-size: 28px; margin: 20px auto; font-weight: 800; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="quiz-screen">
+        <div class="stats-bar">
+            <span>No. <span id="current-no">34</span> / 77</span>
+            <span>Score: <span id="live-score">0</span></span>
+        </div>
+        <div class="progress-container"><div id="progress-bar"></div></div>
+        
+        <div class="quiz-card">
+            <div class="sentence-area" id="sentence-display"></div>
+            <div class="options-grid" id="options-display"></div>
+            
+            <div class="nav-controls">
+                <button class="nav-btn" onclick="prevQuestion()">⬅ Prev</button>
+                <button class="nav-btn primary" onclick="nextQuestion()">Next ➡</button>
+            </div>
+            <div style="margin-top: 15px; font-size: 12px; color: #b2bec3;">Auto-reading enabled 🔊</div>
+        </div>
+    </div>
+
+    <div id="result-screen">
+        <div class="quiz-card">
+            <h2 style="color: var(--primary-color);">Page 2 Result</h2>
+            <div class="score-circle" id="final-percent">0%</div>
+            <p id="summary-text"></p>
+            <button class="nav-btn primary" style="width:100%; padding:15px;" onclick="location.reload()">Restart Page 2</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const database = [
+    { no: 34, options: ["finds", "is finding", "found"], correct: 2, sentence: "I [BLANK] a golden key on the floor yesterday.", read: "found" },
+    { no: 35, options: ["forgets", "is forgetting", "forgot"], correct: 0, sentence: "The lazy boy always [BLANK] his books.", read: "forgets" },
+    { no: 36, options: ["gazes", "is gazing", "gazed"], correct: 1, sentence: "Look! The baby [BLANK] at the colorful balloons now.", read: "is gazing" },
+    { no: 37, options: ["gets", "is getting", "got"], correct: 2, sentence: "She [BLANK] a present from her uncle last night.", read: "got" },
+    { no: 38, options: ["gives", "is giving", "gave"], correct: 2, sentence: "My friend [BLANK] me a candy just now.", read: "gave" },
+    { no: 39, options: ["goes", "is going", "went"], correct: 2, sentence: "We [BLANK] to Ocean Park last Sunday.", read: "went" },
+    { no: 40, options: ["grows", "is growing", "grew"], correct: 0, sentence: "A sunflower [BLANK] quickly in summer.", read: "grows" },
+    { no: 41, options: ["guesses", "is guessing", "guessed"], correct: 2, sentence: "He [BLANK] the answer correctly yesterday.", read: "guessed" },
+    { no: 42, options: ["hangs", "is hanging", "hung"], correct: 1, sentence: "Listen! Mum [BLANK] the wet clothes now.", read: "is hanging" },
+    { no: 43, options: ["has", "is having", "had"], correct: 2, sentence: "I [BLANK] a big burger for lunch this afternoon.", read: "had" },
+    { no: 44, options: ["hears", "is hearing", "heard"], correct: 2, sentence: "The girl [BLANK] a loud noise a minute ago.", read: "heard" },
+    { no: 45, options: ["helps", "is helping", "helped"], correct: 0, sentence: "Ben often [BLANK] his mother with the housework.", read: "helps" },
+    { no: 46, options: ["hides", "is hiding", "hid"], correct: 1, sentence: "Look! The cat [BLANK] behind the curtain now.", read: "is hiding" },
+    { no: 47, options: ["hurts", "is hurting", "hurt (past)"], correct: 2, sentence: "I [BLANK] my knee when I fell down yesterday.", read: "hurt" },
+    { no: 48, options: ["improves", "is improving", "improved"], correct: 2, sentence: "Her English [BLANK] a lot last year.", read: "improved" },
+    { no: 49, options: ["invites", "is inviting", "invited"], correct: 2, sentence: "They [BLANK] us to their party last week.", read: "invited" },
+    { no: 50, options: ["joins", "is joining", "joined"], correct: 2, sentence: "Peter [BLANK] the swimming club last month.", read: "joined" },
+    { no: 51, options: ["keeps", "is keeping", "kept"], correct: 0, sentence: "He always [BLANK] his bedroom clean.", read: "keeps" },
+    { no: 52, options: ["knows", "is knowing", "knew"], correct: 2, sentence: "She already [BLANK] the secret yesterday.", read: "knew" },
+    { no: 53, options: ["laughs", "is laughing", "laughed"], correct: 1, sentence: "The class [BLANK] at the funny joke right now.", read: "is laughing" },
+    { no: 54, options: ["learns", "is learning", "learned"], correct: 2, sentence: "I [BLANK] how to swim last summer.", read: "learned" },
+    { no: 55, options: ["leaves", "is leaving", "left"], correct: 2, sentence: "The train [BLANK] the station ten minutes ago.", read: "left" },
+    { no: 56, options: ["lights", "is lighting", "lit"], correct: 1, sentence: "Look! The man [BLANK] the candles now.", read: "is lighting" },
+    { no: 57, options: ["likes", "is liking", "liked"], correct: 0, sentence: "My little sister [BLANK] eating ice cream.", read: "likes" },
+    { no: 58, options: ["listens", "is listening", "listened"], correct: 1, sentence: "Quiet! Everyone [BLANK] to the teacher now.", read: "is listening" },
+    { no: 59, options: ["looks", "is looking", "looked"], correct: 2, sentence: "She [BLANK] out of the window just now.", read: "looked" },
+    { no: 60, options: ["loves", "is loving", "loved"], correct: 0, sentence: "Jenny [BLANK] playing with her dolls every day.", read: "loves" },
+    { no: 61, options: ["makes", "is making", "made"], correct: 2, sentence: "My grandmother [BLANK] a cake for me yesterday.", read: "made" },
+    { no: 62, options: ["meets", "is meeting", "met"], correct: 2, sentence: "I [BLANK] my old friend in the park last Sunday.", read: "met" },
+    { no: 63, options: ["needs", "is needing", "needed"], correct: 0, sentence: "The plant [BLANK] some water every day.", read: "needs" },
+    { no: 64, options: ["paints", "is painting", "painted"], correct: 1, sentence: "The artist [BLANK] a beautiful picture now.", read: "is painting" },
+    { no: 65, options: ["pays", "is paying", "paid"], correct: 2, sentence: "My father [BLANK] for the dinner last night.", read: "paid" },
+    { no: 66, options: ["picks", "is picking", "picked"], correct: 2, sentence: "We [BLANK] some flowers in the garden yesterday.", read: "picked" },
+    { no: 67, options: ["plans", "is planning", "planned"], correct: 1, sentence: "They [BLANK] a school trip at the moment.", read: "is planning" },
+    { no: 68, options: ["plays", "is playing", "played"], correct: 2, sentence: "The children [BLANK] football after school yesterday.", read: "played" },
+    { no: 69, options: ["practises", "is practising", "practised"], correct: 0, sentence: "He [BLANK] the piano for an hour every evening.", read: "practises" },
+    { no: 70, options: ["presses", "is pressing", "pressed"], correct: 2, sentence: "She [BLANK] the doorbell three times just now.", read: "pressed" },
+    { no: 71, options: ["pulls", "is pulling", "pulled"], correct: 1, sentence: "Look! The strong man [BLANK] the rope now.", read: "is pulling" },
+    { no: 72, options: ["puts", "is putting", "put (past)"], correct: 2, sentence: "I [BLANK] my books in the bag this morning.", read: "put" },
+    { no: 73, options: ["quarrels", "are quarrelling", "quarrelled"], correct: 1, sentence: "Listen! The two sisters [BLANK] in the room now.", read: "are quarrelling" },
+    { no: 74, options: ["reads", "is reading", "read (past)"], correct: 2, sentence: "Grandpa [BLANK] the newspaper two hours ago.", read: "read" },
+    { no: 75, options: ["receives", "is receiving", "received"], correct: 2, sentence: "Mary [BLANK] a letter from her pen pal last week.", read: "received" },
+    { no: 76, options: ["remembers", "is remembering", "remembered"], correct: 0, sentence: "He always [BLANK] to bring his umbrella.", read: "remembers" },
+    { no: 77, options: ["rents", "is renting", "rented"], correct: 2, sentence: "They [BLANK] a bicycle in Tai Mei Tuk last Saturday.", read: "rented" }
+];
+
+let currentIndex = 0;
+let score = 0;
+let userChoices = new Array(database.length).fill(null);
+const synth = window.speechSynthesis;
+
+function speak(text) {
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = 0.85;
+    synth.speak(u);
+}
+
+function renderQuestion() {
+    const q = database[currentIndex];
+    document.getElementById('current-no').innerText = q.no;
+    document.getElementById('progress-bar').style.width = ((currentIndex + 1) / database.length * 100) + "%";
+    
+    const displayWord = userChoices[currentIndex] !== null ? `<span class='blank'>${q.options[q.correct].replace(" (past)", "")}</span>` : "_______";
+    document.getElementById('sentence-display').innerHTML = q.sentence.replace("[BLANK]", displayWord);
+    
+    const optionsBox = document.getElementById('options-display');
+    optionsBox.innerHTML = '';
+    
+    q.options.forEach((opt, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.innerText = opt;
+        
+        if (userChoices[currentIndex] !== null) {
+            if (index === q.correct) btn.classList.add('correct');
+            else if (index === userChoices[currentIndex]) btn.classList.add('wrong');
+            btn.disabled = true;
+        } else {
+            btn.onclick = () => check(index, btn);
+        }
+        optionsBox.appendChild(btn);
+    });
+}
+
+function check(idx, btn) {
+    const q = database[currentIndex];
+    userChoices[currentIndex] = idx;
+
+    const btns = document.querySelectorAll('.opt-btn');
+    btns.forEach(b => b.onclick = null);
+
+    const cleanAnswer = q.options[q.correct].replace(" (past)", "");
+    const fullSentence = q.sentence.replace("[BLANK]", cleanAnswer);
+    
+    if (idx === q.correct) {
+        btn.classList.add('correct');
+        score += 10;
+        document.getElementById('live-score').innerText = score;
+    } else {
+        btn.classList.add('wrong');
+        btns[q.correct].classList.add('correct');
+    }
+
+    speak(fullSentence);
+    document.getElementById('sentence-display').innerHTML = q.sentence.replace("[BLANK]", `<span class='blank'>${cleanAnswer}</span>`);
+}
+
+function nextQuestion() {
+    if (currentIndex < database.length - 1) {
+        currentIndex++;
+        renderQuestion();
+    } else {
+        finish();
+    }
+}
+
+function prevQuestion() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+    }
+}
+
+function finish() {
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    const correctTotal = userChoices.filter((val, i) => val === database[i].correct).length;
+    const percent = Math.round((correctTotal / database.length) * 100);
+    document.getElementById('final-percent').innerText = percent + "%";
+    document.getElementById('summary-text').innerHTML = `You got ${correctTotal} out of ${database.length} correct!`;
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
